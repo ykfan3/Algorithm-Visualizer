@@ -1,4 +1,8 @@
-﻿$ErrorActionPreference = "Stop"
+﻿param(
+  [switch]$Restart
+)
+
+$ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $backendOut = Join-Path $root "backend\uvicorn.out.log"
@@ -24,26 +28,55 @@ if (Test-Path -LiteralPath $envFile) {
   }
 }
 
+function Get-PortListenerProcessIds {
+  param([int]$Port)
+
+  return @(Get-NetTCPConnection -LocalPort $Port -ErrorAction SilentlyContinue |
+    Where-Object { $_.State -eq "Listen" } |
+    Select-Object -ExpandProperty OwningProcess -Unique)
+}
+
 function Test-PortInUse {
   param([int]$Port)
 
-  $connection = Get-NetTCPConnection -LocalPort $Port -ErrorAction SilentlyContinue |
-    Where-Object { $_.State -eq "Listen" } |
-    Select-Object -First 1
+  return (Get-PortListenerProcessIds -Port $Port).Count -gt 0
+}
 
-  return $null -ne $connection
+function Stop-PortListeners {
+  param(
+    [int]$Port,
+    [string]$ServiceName
+  )
+
+  $listenerProcessIds = Get-PortListenerProcessIds -Port $Port
+  foreach ($listenerProcessId in $listenerProcessIds) {
+    try {
+      $process = Get-Process -Id $listenerProcessId -ErrorAction Stop
+      Write-Host "Stopping $ServiceName on port $Port. PID: $listenerProcessId ($($process.ProcessName))"
+      Stop-Process -Id $listenerProcessId -Force
+    } catch {
+      Write-Host "Could not stop PID $listenerProcessId on port ${Port}: $($_.Exception.Message)"
+    }
+  }
 }
 
 Write-Host "Algorithm Visualization System - starting services"
 Write-Host "Project root: $root"
 
+if ($Restart) {
+  Stop-PortListeners -Port 8000 -ServiceName "Backend"
+  Stop-PortListeners -Port 5173 -ServiceName "Frontend"
+  Start-Sleep -Milliseconds 600
+}
+
 if (Test-PortInUse 8000) {
-  Write-Host "Backend port 8000 is already in use. Skip backend startup."
+  Write-Host "Backend port 8000 is already in use. Skip backend startup. Use .\run.ps1 -Restart to reload backend code."
 } else {
   $backendArgs = @(
     "-m",
     "uvicorn",
     "backend.app.main:app",
+    "--reload",
     "--host",
     "127.0.0.1",
     "--port",
@@ -65,7 +98,7 @@ if (Test-PortInUse 8000) {
 }
 
 if (Test-PortInUse 5173) {
-  Write-Host "Frontend port 5173 is already in use. Skip frontend startup."
+  Write-Host "Frontend port 5173 is already in use. Skip frontend startup. Use .\run.ps1 -Restart to restart both services."
 } else {
   $frontendArgs = @(
     "run",

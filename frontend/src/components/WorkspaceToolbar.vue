@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import type { AlgorithmDetail, AlgorithmSummary } from "../types/algorithm";
 
 const MIN_PLAY_INTERVAL = 300;
@@ -35,11 +35,11 @@ function speedFromSlider(value: number) {
 <template>
   <section class="toolbar" aria-label="Top controls">
     <label class="field">
-      <span>Algorithm</span>
+      <span>算法（Algorithm）</span>
       <select :value="selectedId" @change="emit('select', ($event.target as HTMLSelectElement).value)">
         <option v-for="algorithm in algorithms" :key="algorithm.id" :value="algorithm.id">
           {{ algorithm.name }}
-          {{ algorithm.status === "planned" ? "(Planned)" : "" }}
+          {{ algorithm.status === "planned" ? "（计划中）" : "" }}
         </option>
       </select>
     </label>
@@ -108,3 +108,4 @@ function speedFromSlider(value: number) {
     </div>
   </section>
 </template>
+

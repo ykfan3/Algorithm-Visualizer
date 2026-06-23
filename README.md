@@ -20,6 +20,12 @@ python -m pip install -r backend\requirements.txt
 .\run.ps1
 ```
 
+如果修改了后端代码、算法目录或 `.env` 后刷新页面没有变化，说明旧服务进程仍在运行，使用重启模式重新加载：
+
+```powershell
+.\run.ps1 -Restart
+```
+
 也可以通过 npm 脚本启动：
 
 ```powershell
@@ -406,7 +412,7 @@ DEEPSEEK_BASE_URL=https://api.deepseek.com
 After editing `.env`, restart with:
 
 ```powershell
-.\run.ps1
+.\run.ps1 -Restart
 ```
 
 The AI button is in the right-side Input panel. It sends the selected algorithm, current input, current step, and your question to `/api/ai/ask`.
@@ -450,5 +456,6 @@ GET /api/records/ai-chats
 ```
 
 登录不是算法演示的强制条件。未登录时仍可使用算法可视化；登录后，系统会把算法执行记录和 AI 问答记录关联到当前用户，便于课程设计文档中说明数据持久化和用户学习记录功能。
+
 
 

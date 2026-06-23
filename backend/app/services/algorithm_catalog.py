@@ -7,7 +7,7 @@ ALGORITHMS: list[dict[str, Any]] = [
     {
         "id": "binary-search",
         "category": "Search",
-        "name": "Binary Search",
+        "name": "二分查找（Binary Search）",
         "difficulty": "Easy",
         "status": "ready",
         "description": "在有序数组中不断缩小查找区间，并同步观察 left、mid、right 与当前比较值的变化。",
@@ -59,7 +59,7 @@ ALGORITHMS: list[dict[str, Any]] = [
     {
         "id": "quick-sort",
         "category": "Sorting",
-        "name": "Quick Sort",
+        "name": "快速排序（Quick Sort）",
         "difficulty": "Medium",
         "status": "ready",
         "description": "展示 pivot 选择、左右指针移动、元素交换、分区完成以及递归区间变化。",
@@ -122,7 +122,7 @@ ALGORITHMS: list[dict[str, Any]] = [
     {
         "id": "bubble-sort",
         "category": "Sorting",
-        "name": "Bubble Sort",
+        "name": "冒泡排序（Bubble Sort）",
         "difficulty": "Easy",
         "status": "ready",
         "description": "展示相邻元素比较、交换、每一轮最大值冒泡到尾部以及提前结束优化过程。",
@@ -176,7 +176,7 @@ ALGORITHMS: list[dict[str, Any]] = [
     {
         "id": "dijkstra",
         "category": "Graph",
-        "name": "Dijkstra Shortest Path",
+        "name": "Dijkstra 最短路径（Dijkstra Shortest Path）",
         "difficulty": "Medium",
         "status": "ready",
         "description": "参考路径搜索平台的网格展示方式，显示起点、终点、墙体、访问节点、候选节点和最短路径。",
@@ -259,7 +259,7 @@ ALGORITHMS: list[dict[str, Any]] = [
     {
         "id": "maze",
         "category": "Backtracking",
-        "name": "Maze Solver",
+        "name": "迷宫求解（Maze Solver）",
         "difficulty": "Medium",
         "status": "ready",
         "description": "使用二维数组迷宫展示 DFS/BFS 搜索过程，区分墙体、访问区域、死路回溯和最终正确路径。",
@@ -399,5 +399,6 @@ def get_algorithm_detail(algorithm_id: str) -> dict[str, Any] | None:
         if algorithm["id"] == algorithm_id:
             return deepcopy(algorithm)
     return None
+
 
 
