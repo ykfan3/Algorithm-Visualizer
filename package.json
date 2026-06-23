@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "dev": "powershell -ExecutionPolicy Bypass -File ./run.ps1",
+    "start": "powershell -ExecutionPolicy Bypass -File ./run.ps1",
+    "frontend:dev": "npm --prefix frontend run dev -- --host 127.0.0.1",
+    "frontend:build": "npm --prefix frontend run build",
+    "backend:dev": "python -m uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000"
+  }
+}
