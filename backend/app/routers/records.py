@@ -1,4 +1,7 @@
-﻿from typing import Any
+# 历史记录路由。
+# 用于查询当前用户保存的算法执行记录和 AI 问答记录。
+# 前端历史记录弹窗通过这些接口展示用户学习过程。
+from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 

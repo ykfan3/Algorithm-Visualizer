@@ -1,5 +1,12 @@
 from __future__ import annotations
 
+# Dijkstra 最短路径步骤生成模块。
+# 本模块使用网格图方式展示最短路径搜索过程。
+# 每个 step 记录当前处理节点、已访问节点、frontier 候选节点、距离表、前驱节点和最终路径。
+#
+# 图和搜索展示对应李佳新在个人开发日志中的页面与图算法分工，后端 steps 接入由组长统一整合。
+# 开发过程中借助 Codex 辅助梳理网格最短路径逻辑，小组人工检查可达、不可达和加权绕路三类场景。
+
 import random
 from math import inf
 from typing import Any
@@ -226,6 +233,9 @@ def _create_step(
     }
 
 
+# 生成 Dijkstra 执行步骤，而不是只返回最短路径。
+# 每个 step 记录当前格子、邻居、距离表、前驱表、frontier、visited 和 final path，
+# 便于前端同步展示路径搜索过程和代码高亮。
 def generate_dijkstra_steps(input_data: Any) -> list[dict[str, Any]]:
     normalized = validate_dijkstra_input(input_data)
     rows: int = normalized["rows"]
@@ -370,6 +380,7 @@ def generate_dijkstra_steps(input_data: Any) -> list[dict[str, Any]]:
                 "relaxing",
             )
 
+            # 边松弛是 Dijkstra 算法的核心：如果新距离更短，就更新距离表和前驱节点。
             if candidate < old_distance:
                 distances[neighbor] = candidate
                 previous[neighbor] = current

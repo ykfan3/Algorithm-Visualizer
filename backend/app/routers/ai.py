@@ -1,4 +1,7 @@
-﻿from typing import Any
+# AI 问答路由。
+# 前端不直接调用 DeepSeek，而是通过后端代理请求，避免浏览器暴露 API Key。
+# 请求中会补充当前算法、输入和步骤上下文，使回答服务于当前学习场景。
+from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel

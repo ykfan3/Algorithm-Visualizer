@@ -1,27 +1,26 @@
-# dependencies
+﻿# dependencies
 node_modules/
 frontend/node_modules/
 
-# build
+# build outputs
 dist/
 frontend/dist/
 
-# python cache
+# Python cache
 __pycache__/
-backend/__pycache__/
 *.pyc
 
-# virtual environment
+# virtual environments
 .venv/
 venv/
 
-# env files
+# environment variables
 .env
 .env.local
 backend/.env
 frontend/.env
 
-# database
+# database files
 backend/data/*.db
 backend/data/*.db-*
 backend/data/*.sqlite
@@ -29,5 +28,14 @@ backend/data/*.sqlite3
 
 # logs
 *.log
-frontend/*.log
 backend/*.log
+frontend/*.log
+
+# IDE files
+.vscode/
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db

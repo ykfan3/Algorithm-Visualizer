@@ -1,4 +1,9 @@
 <script setup lang="ts">
+/**
+ * 二分查找可视化组件。
+ * 根据当前 step 中的 left、mid、right、target 和 range 展示查找区间变化。
+ * 组件只渲染后端返回的状态，不重新执行二分查找逻辑。
+ */
 import { computed } from "vue";
 import type { ExecutionStep } from "../types/algorithm";
 import StepHistoryDescription from "./StepHistoryDescription.vue";

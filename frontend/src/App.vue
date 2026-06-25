@@ -1,13 +1,27 @@
-﻿<script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { clearAuthToken, fetchAiChatRecords, fetchAlgorithm, fetchAlgorithms, fetchExecutionRecords, fetchMe, generateSteps, login as loginRequest, logout as logoutRequest, randomInput, register as registerRequest, setAuthToken } from "./api/algorithms";
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { clearAuthToken, fetchAiChatRecords, fetchAlgorithm, fetchAlgorithms, fetchExecutionRecords, fetchLearningRecords, fetchMe, generateLearningReport, generateSteps, login as loginRequest, logout as logoutRequest, randomInput, register as registerRequest, saveLearningAnswer, setAuthToken } from "./api/algorithms";
 import CodeTabsPanel from "./components/CodeTabsPanel.vue";
+import LearningQuestionPanel from "./components/LearningQuestionPanel.vue";
+import LearningRecordsPanel from "./components/LearningRecordsPanel.vue";
+import LearningReportPanel from "./components/LearningReportPanel.vue";
 import WorkspaceToolbar from "./components/WorkspaceToolbar.vue";
 import VisualizerPanel from "./visualizers/VisualizerPanel.vue";
 import type { AlgorithmDetail, AlgorithmSummary, ExecutionStep } from "./types/algorithm";
-import type { AiChatRecord, ExecutionRecord, UserProfile } from "./api/algorithms";
+import type { AiChatRecord, ExecutionRecord, LearningRecord, LearningReport, UserProfile } from "./api/algorithms";
 
-const algorithms = ref<AlgorithmSummary[]>([]);
+/**
+ * 前端主应用组件。
+ *
+ * 该组件负责维护当前登录用户、当前算法、输入数据、执行步骤 steps、当前步骤索引、
+ * 播放状态、学习模式和历史记录弹窗等全局状态。
+ *
+ * 前端不重新计算算法逻辑，而是根据后端返回的 steps 渲染页面。
+ * 这样可以保证播放、暂停、上一步、下一步和重置等控制逻辑在不同算法之间复用。
+ *
+ * 该部分由组长于凯帆负责整合，开发过程中曾借助 Codex 辅助整理状态和交互流程，
+ * 最终由小组结合实际运行效果进行了人工调整和联调。
+ */const algorithms = ref<AlgorithmSummary[]>([]);
 const selectedAlgorithmId = ref("binary-search");
 const selectedAlgorithm = ref<AlgorithmDetail | null>(null);
 const inputText = ref("");
@@ -24,15 +38,30 @@ const authPassword = ref("123456");
 const authError = ref("");
 const isAuthLoading = ref(false);
 const showHistoryDialog = ref(false);
-const historyTab = ref<"executions" | "ai">("executions");
+const historyTab = ref<"executions" | "ai" | "learning">("executions");
 const executionRecords = ref<ExecutionRecord[]>([]);
 const aiChatRecords = ref<AiChatRecord[]>([]);
+const learningRecords = ref<LearningRecord[]>([]);
 const historyError = ref("");
 const isHistoryLoading = ref(false);
 const isAuthRequired = computed(() => !currentUser.value);
+const currentExecutionRecordId = ref<number | null>(null);
+const learningAnswers = ref<LearningRecord[]>([]);
+const learningReport = ref<LearningReport | null>(null);
+const isLearningReportLoading = ref(false);
+const learningReportError = ref("");
+const showLearningQuestion = ref(false);
+const resumeAfterLearning = ref(false);
+const isLearningModeEnabled = ref(localStorage.getItem("algorithm_vision_learning_mode") !== "off");
 let timer: number | null = null;
 
 const currentStep = computed(() => steps.value[currentStepIndex.value] ?? null);
+const currentQuestion = computed(() => currentStep.value?.question ?? null);
+const currentLearningAnswer = computed(() => {
+  const question = currentQuestion.value;
+  if (!question) return undefined;
+  return learningAnswers.value.find((item) => item.questionId === question.id && item.stepIndex === currentStepIndex.value);
+});
 const canStep = computed(() => steps.value.length > 0);
 
 function inputMatchesStepShape(input: unknown, step: ExecutionStep | null) {
@@ -66,6 +95,131 @@ function stopPlaying() {
     window.clearInterval(timer);
     timer = null;
   }
+}
+function resetLearningSession() {
+  currentExecutionRecordId.value = null;
+  learningAnswers.value = [];
+  learningReport.value = null;
+  learningReportError.value = "";
+  isLearningReportLoading.value = false;
+  showLearningQuestion.value = false;
+  resumeAfterLearning.value = false;
+}
+
+function clearCurrentLearningProgress() {
+  learningAnswers.value = [];
+  learningReport.value = null;
+  learningReportError.value = "";
+  showLearningQuestion.value = false;
+  resumeAfterLearning.value = false;
+}
+
+function handleStepLearningGate() {
+  if (!isLearningModeEnabled.value) {
+    showLearningQuestion.value = false;
+    resumeAfterLearning.value = false;
+    return;
+  }
+
+  const question = currentQuestion.value;
+  if (!question) {
+    showLearningQuestion.value = false;
+    return;
+  }
+
+  const answered = Boolean(currentLearningAnswer.value);
+  if (answered) {
+    if (!isPlaying.value) {
+      showLearningQuestion.value = true;
+    }
+    return;
+  }
+
+  resumeAfterLearning.value = isPlaying.value;
+  stopPlaying();
+  showLearningQuestion.value = true;
+}
+
+async function submitLearningAnswer(userAnswer: string) {
+  const question = currentQuestion.value;
+  if (!question || !selectedAlgorithm.value) return;
+  if (currentLearningAnswer.value) return;
+
+  const payload = {
+    executionRecordId: currentExecutionRecordId.value,
+    algorithmId: selectedAlgorithm.value.id,
+    stepIndex: currentStepIndex.value,
+    questionId: question.id,
+    question: question.title,
+    userAnswer,
+    correctAnswer: question.answer,
+    isCorrect: userAnswer === question.answer,
+    explanation: question.explanation,
+    knowledgePoint: question.knowledgePoint,
+  };
+
+  try {
+    const response = await saveLearningAnswer(payload);
+    learningAnswers.value = [
+      ...learningAnswers.value,
+      {
+        ...payload,
+        id: response.recordId,
+        createdAt: new Date().toISOString(),
+      },
+    ];
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : "学习记录保存失败。";
+  }
+}
+
+async function loadLearningReport() {
+  if (
+    (!isLearningModeEnabled.value && !learningAnswers.value.length) ||
+    !currentExecutionRecordId.value ||
+    isLearningReportLoading.value
+  ) {
+    return;
+  }
+  isLearningReportLoading.value = true;
+  learningReportError.value = "";
+  try {
+    learningReport.value = await generateLearningReport(currentExecutionRecordId.value);
+  } catch (error) {
+    learningReportError.value = error instanceof Error ? error.message : "学习报告生成失败。";
+  } finally {
+    isLearningReportLoading.value = false;
+  }
+}
+
+function continueLearningPlayback() {
+  showLearningQuestion.value = false;
+  if (currentStep.value?.isFinished) {
+    void loadLearningReport();
+    return;
+  }
+  if (resumeAfterLearning.value) {
+    resumeAfterLearning.value = false;
+    void startPlaying();
+  }
+}
+
+function toggleLearningMode() {
+  const nextValue = !isLearningModeEnabled.value;
+  isLearningModeEnabled.value = nextValue;
+  localStorage.setItem("algorithm_vision_learning_mode", nextValue ? "on" : "off");
+
+  if (!nextValue) {
+    const shouldResume = resumeAfterLearning.value;
+    showLearningQuestion.value = false;
+    resumeAfterLearning.value = false;
+    if (shouldResume) {
+      void startPlaying();
+    }
+    return;
+  }
+
+  handleStepLearningGate();
 }
 
 
@@ -188,9 +342,10 @@ async function loadHistoryRecords() {
   historyError.value = "";
   isHistoryLoading.value = true;
   try {
-    const [executions, chats] = await Promise.all([fetchExecutionRecords(), fetchAiChatRecords()]);
+    const [executions, chats, learning] = await Promise.all([fetchExecutionRecords(), fetchAiChatRecords(), fetchLearningRecords()]);
     executionRecords.value = executions.items;
     aiChatRecords.value = chats.items;
+    learningRecords.value = learning.items;
   } catch (error) {
     historyError.value = error instanceof Error ? error.message : "历史记录加载失败。";
   } finally {
@@ -198,7 +353,7 @@ async function loadHistoryRecords() {
   }
 }
 
-async function openHistoryDialog(tab: "executions" | "ai" = "executions") {
+async function openHistoryDialog(tab: "executions" | "ai" | "learning" = "executions") {
   historyTab.value = tab;
   showHistoryDialog.value = true;
   await loadHistoryRecords();
@@ -261,6 +416,8 @@ async function handleLogout() {
   showHistoryDialog.value = false;
   executionRecords.value = [];
   aiChatRecords.value = [];
+  learningRecords.value = [];
+  resetLearningSession();
   authMode.value = "login";
   authUsername.value = "admin";
   authPassword.value = "123456";
@@ -275,6 +432,7 @@ async function loadAlgorithm(id: string) {
   inputText.value = formatInput(selectedAlgorithm.value.defaultInput);
   steps.value = [];
   currentStepIndex.value = 0;
+  resetLearningSession();
   await handleGenerateSteps();
 }
 
@@ -286,11 +444,17 @@ async function handleGenerateSteps() {
   try {
     const parsedInput = parseInput();
     const response = await generateSteps(selectedAlgorithm.value.id, parsedInput);
+    currentExecutionRecordId.value = response.executionRecordId ?? null;
+    learningAnswers.value = [];
+    learningReport.value = null;
+    learningReportError.value = "";
+    showLearningQuestion.value = false;
     steps.value = response.steps;
     currentStepIndex.value = 0;
   } catch (error) {
     steps.value = [];
     currentStepIndex.value = 0;
+    resetLearningSession();
     errorMessage.value = error instanceof Error ? error.message : "Failed to generate execution steps.";
   }
 }
@@ -324,6 +488,7 @@ function prevStep() {
 function reset() {
   stopPlaying();
   currentStepIndex.value = 0;
+  clearCurrentLearningProgress();
 }
 
 function updateInputText(value: string) {
@@ -332,6 +497,7 @@ function updateInputText(value: string) {
   steps.value = [];
   currentStepIndex.value = 0;
   errorMessage.value = "";
+  resetLearningSession();
 }
 
 async function refreshIfStepShapeChanged() {
@@ -352,6 +518,11 @@ async function startPlaying() {
   }
   if (!steps.value.length) return;
 
+  if (isLearningModeEnabled.value && currentQuestion.value && !currentLearningAnswer.value) {
+    showLearningQuestion.value = true;
+    return;
+  }
+
   stopPlaying();
   isPlaying.value = true;
   timer = window.setInterval(() => {
@@ -370,6 +541,13 @@ function updateSpeed(value: number) {
   }
 }
 
+
+watch(currentStep, (step) => {
+  handleStepLearningGate();
+  if (step?.isFinished) {
+    void loadLearningReport();
+  }
+});
 onMounted(async () => {
   try {
     await loadCurrentUser();
@@ -412,6 +590,7 @@ onBeforeUnmount(stopPlaying);
         :play-speed="playSpeed"
         :can-step="canStep"
         :algorithm="selectedAlgorithm"
+        :learning-mode-enabled="isLearningModeEnabled"
         @select="loadAlgorithm"
         @play="startPlaying"
         @pause="stopPlaying"
@@ -419,6 +598,7 @@ onBeforeUnmount(stopPlaying);
         @next="nextStep"
         @reset="reset"
         @speed="updateSpeed"
+        @toggle-learning-mode="toggleLearningMode"
       />
 
       <p v-if="errorMessage" class="error-banner">{{ errorMessage }}</p>
@@ -447,6 +627,24 @@ onBeforeUnmount(stopPlaying);
         />
       </section>
 
+      <LearningReportPanel
+        v-if="(isLearningModeEnabled || learningAnswers.length > 0) && (currentStep?.isFinished || learningReport || isLearningReportLoading || learningReportError)"
+        :report="learningReport"
+        :loading="isLearningReportLoading"
+        :error="learningReportError"
+      />
+
+      <LearningQuestionPanel
+        v-if="showLearningQuestion && currentQuestion"
+        :algorithm="selectedAlgorithm"
+        :step="currentStep"
+        :step-index="currentStepIndex"
+        :question="currentQuestion"
+        :answer="currentLearningAnswer"
+        @submit="submitLearningAnswer"
+        @continue="continueLearningPlayback"
+      />
+
     </main>
 
 
@@ -455,7 +653,7 @@ onBeforeUnmount(stopPlaying);
         <div class="history-dialog-head">
           <div>
             <strong id="history-dialog-title">历史记录</strong>
-            <span>查看当前账号保存的算法执行和 AI 问答记录</span>
+            <span>查看当前账号保存的算法执行、AI 问答和学习记录</span>
           </div>
           <button type="button" class="auth-close" title="关闭" @click="closeHistoryDialog">X</button>
         </div>
@@ -466,6 +664,9 @@ onBeforeUnmount(stopPlaying);
           </button>
           <button type="button" :class="{ active: historyTab === 'ai' }" @click="historyTab = 'ai'">
             AI 问答
+          </button>
+          <button type="button" :class="{ active: historyTab === 'learning' }" @click="historyTab = 'learning'">
+            学习记录
           </button>
           <button type="button" class="history-refresh" :disabled="isHistoryLoading" @click="loadHistoryRecords">
             刷新
@@ -492,7 +693,7 @@ onBeforeUnmount(stopPlaying);
             </article>
           </div>
 
-          <div v-else class="history-list">
+          <div v-else-if="historyTab === 'ai'" class="history-list">
             <p v-if="!aiChatRecords.length" class="history-empty">暂无 AI 问答记录。</p>
             <article v-for="record in aiChatRecords" :key="record.id" class="history-item">
               <div class="history-item-head">
@@ -508,6 +709,8 @@ onBeforeUnmount(stopPlaying);
               </details>
             </article>
           </div>
+
+          <LearningRecordsPanel v-else :records="learningRecords" :format-time="formatRecordTime" />
         </div>
       </section>
     </div>
@@ -548,4 +751,3 @@ onBeforeUnmount(stopPlaying);
     </div>
   </div>
 </template>
-

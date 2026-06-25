@@ -1,5 +1,12 @@
-﻿<script setup lang="ts">
-import { computed, ref } from "vue";
+<script setup lang="ts">
+/**
+ * 代码联动面板。
+ *
+ * 系统同时展示 Pseudocode 和 Code 两类文本。当前步骤中的 pseudoLine 和 codeLine 字段
+ * 用于定位高亮行，帮助用户建立“算法思想 - 代码实现 - 可视化状态”之间的对应关系。
+ * 输入区和测试用例也集中在此组件中，便于用户生成新的 steps。
+ */
+import { computed, nextTick, ref, watch } from "vue";
 import { askAi } from "../api/algorithms";
 import type { AlgorithmDetail, ExecutionStep } from "../types/algorithm";
 
@@ -21,6 +28,7 @@ const aiQuestion = ref("");
 const aiAnswer = ref("");
 const aiError = ref("");
 const isAiLoading = ref(false);
+const selectedTestId = ref("");
 const aiAnswerHtml = computed(() => renderMarkdown(aiAnswer.value));
 const isBinarySearch = computed(() => props.algorithm?.id === "binary-search");
 const isQuickSort = computed(() => props.algorithm?.id === "quick-sort");
@@ -34,6 +42,7 @@ const arraySortHelp = computed(() =>
 const arraySortPlaceholder = computed(() => (isBubbleSort.value ? "5, 1, 4, 2, 8, 3" : "6, 3, 8, 2, 5, 9, 1"));
 const isDijkstra = computed(() => props.algorithm?.id === "dijkstra");
 const isMaze = computed(() => props.algorithm?.id === "maze");
+const testCases = computed(() => (props.algorithm?.tests ?? []).filter((test) => test.input !== undefined));
 
 const arrayInputText = computed(() => {
   try {
@@ -52,6 +61,13 @@ const binaryTargetText = computed(() => {
     return "";
   }
 });
+
+watch(
+  () => props.algorithm?.id,
+  () => {
+    selectedTestId.value = "";
+  }
+);
 
 const gridInput = computed(() => {
   try {
@@ -231,6 +247,18 @@ function updateMazeInput(next: {
       2
     )
   );
+}
+
+async function applyTestCase(testId: string) {
+  selectedTestId.value = testId;
+  if (!testId) return;
+
+  const testCase = testCases.value.find((test) => test.id === testId);
+  if (!testCase || testCase.input === undefined) return;
+
+  emit("update:inputText", JSON.stringify(testCase.input, null, 2));
+  await nextTick();
+  emit("submitInput");
 }
 
 function parseInputForAi() {
@@ -434,6 +462,20 @@ function renderMarkdown(source: string) {
           </button>
         </div>
       </div>
+
+      <label v-if="testCases.length" class="testcase-picker">
+        <span>测试用例</span>
+        <select
+          :value="selectedTestId"
+          :disabled="!algorithm"
+          @change="applyTestCase(($event.target as HTMLSelectElement).value)"
+        >
+          <option value="">选择一个测试场景</option>
+          <option v-for="test in testCases" :key="test.id" :value="test.id">
+            {{ test.title }} - {{ test.expected }}
+          </option>
+        </select>
+      </label>
 
       <div v-if="isBinarySearch" class="binary-input-form">
         <p class="input-help">请输入一个升序数组，以及需要查找的目标值。数组元素用英文逗号分隔。</p>
@@ -661,7 +703,3 @@ function renderMarkdown(source: string) {
     </ol>
   </article>
 </template>
-
-
-
-

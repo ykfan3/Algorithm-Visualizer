@@ -1,5 +1,12 @@
 from __future__ import annotations
 
+# 迷宫求解步骤生成模块。
+# 本模块支持 DFS 和 BFS 两种搜索策略，用于展示网格搜索、访问、回退和路径生成过程。
+#
+# 迷宫状态包括 Empty、Wall、Start、Target、Current、Visited、Frontier、Dead End 和 Final Path。
+# 图/搜索展示对应李佳新负责的页面与 DFS/BFS 过程整理，组长负责后端接入和最终联调。
+# 开发过程中借助 Codex 辅助整理 DFS/BFS 搜索步骤，小组人工调整状态字段，避免最终路径与普通 visited 混淆。
+
 import random
 from collections import deque
 from typing import Any
@@ -276,6 +283,8 @@ def _create_step(
     }
 
 
+# 生成迷宫搜索执行步骤，而不是只返回最终路径。
+# 每个 step 分离记录 visited、frontier、deadEnds 和 path，确保最终路径不会和普通访问区域混淆。
 def generate_maze_steps(input_data: Any) -> list[dict[str, Any]]:
     normalized = validate_maze_input(input_data)
     grid: Grid = normalized["grid"]
@@ -499,6 +508,7 @@ def _generate_bfs_steps(grid: Grid, start: Cell, target: Cell, strategy: str) ->
         "initializing",
     )
 
+    # BFS 使用队列按层次扩展节点，frontier 和 visited 用于展示搜索边界如何向外推进。
     while queue:
         current = queue.popleft()
         current_path = _build_path(previous, start, current)

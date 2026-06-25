@@ -1,4 +1,9 @@
 <script setup lang="ts">
+/**
+ * 迷宫求解可视化组件。
+ * 根据 step 中的 visited、frontier、deadEnds、path、current 和 nextCell 展示 DFS/BFS 搜索过程。
+ * final path、dead end 和 visited 分开渲染，便于课堂讲解搜索与回溯。
+ */
 import { computed } from "vue";
 import type { ExecutionStep } from "../types/algorithm";
 import StepHistoryDescription from "./StepHistoryDescription.vue";

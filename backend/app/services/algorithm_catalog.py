@@ -1,5 +1,8 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
+# 算法元信息目录。
+# 这里集中维护算法名称、输入格式、复杂度、默认输入、伪代码、源码模板和测试用例。
+# 前端右侧 Code 面板和测试用例下拉框都依赖这些元信息。
 from copy import deepcopy
 from typing import Any
 
@@ -53,6 +56,14 @@ ALGORITHMS: list[dict[str, Any]] = [
                 "expected": "未找到目标值",
                 "expectedStatus": "not-found",
                 "expectedIndex": -1,
+            },
+            {
+                "id": "TC-BS-03",
+                "title": "目标值在左边界",
+                "input": {"array": [2, 4, 6, 8, 10, 12], "target": 2},
+                "expected": "在下标 0 找到边界目标值",
+                "expectedStatus": "found",
+                "expectedIndex": 0,
             },
         ],
     },
@@ -117,6 +128,13 @@ ALGORITHMS: list[dict[str, Any]] = [
                 "expected": "输出升序数组 [1, 2, 2, 4, 4, 8]",
                 "expectedArray": [1, 2, 2, 4, 4, 8],
             },
+            {
+                "id": "TC-QS-03",
+                "title": "逆序数组分区排序",
+                "input": {"array": [9, 7, 5, 3, 1]},
+                "expected": "输出升序数组 [1, 3, 5, 7, 9]",
+                "expectedArray": [1, 3, 5, 7, 9],
+            },
         ],
     },
     {
@@ -170,6 +188,13 @@ ALGORITHMS: list[dict[str, Any]] = [
                 "input": {"array": [1, 2, 3, 4, 5]},
                 "expected": "第一轮无交换后提前结束，输出 [1, 2, 3, 4, 5]",
                 "expectedArray": [1, 2, 3, 4, 5],
+            },
+            {
+                "id": "TC-BB-03",
+                "title": "逆序数组多次交换",
+                "input": {"array": [9, 7, 5, 3, 1]},
+                "expected": "输出升序数组 [1, 3, 5, 7, 9]",
+                "expectedArray": [1, 3, 5, 7, 9],
             },
         ],
     },
@@ -254,6 +279,21 @@ ALGORITHMS: list[dict[str, Any]] = [
                 "expectedStatus": "unreachable",
                 "expectedDistance": "∞",
             },
+            {
+                "id": "TC-DJ-03",
+                "title": "加权格子绕路更短",
+                "input": {
+                    "rows": 5,
+                    "cols": 7,
+                    "start": [2, 0],
+                    "end": [2, 6],
+                    "walls": [],
+                    "weights": [{"cell": [2, 3], "weight": 5}],
+                },
+                "expected": "绕开高权重格子后最短距离为 8",
+                "expectedStatus": "done",
+                "expectedDistance": 8,
+            },
         ],
     },
     {
@@ -286,17 +326,17 @@ ALGORITHMS: list[dict[str, Any]] = [
             ],
         },
         "pseudoCode": [
-            "solve(current)",
-            "if current is outside maze or wall then return false",
-            "if current is already visited then return false",
-            "mark current as visited",
-            "add current to path",
-            "if current is target then return true",
-            "for each direction in up, right, down, left do",
-            "    if solve(next cell) is true then return true",
-            "remove current from path",
-            "mark current as dead end",
-            "return false",
+            "求解当前格子 current",
+            "如果 current 越界或是墙体，返回失败",
+            "如果 current 已经访问过，返回失败",
+            "将 current 标记为已访问",
+            "把 current 加入当前尝试路径",
+            "如果 current 是终点，返回成功",
+            "按照上、右、下、左依次尝试相邻格子",
+            "    如果相邻格子可以通向终点，返回成功",
+            "从当前尝试路径中移除 current",
+            "将 current 标记为死路并回溯",
+            "返回失败",
         ],
         "code": [
             "function solveMaze(grid, start, target, strategy = 'dfs') {",
@@ -379,6 +419,32 @@ ALGORITHMS: list[dict[str, Any]] = [
                 "expectedStatus": "fail",
                 "expectedPathExists": False,
             },
+            {
+                "id": "TC-MZ-03",
+                "title": "BFS 找到迷宫路径",
+                "input": {
+                    "rows": 10,
+                    "cols": 16,
+                    "start": [1, 1],
+                    "target": [8, 14],
+                    "strategy": "bfs",
+                    "grid": [
+                        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+                        [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+                        [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1],
+                        [1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1],
+                        [1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1],
+                        [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+                        [1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1],
+                        [1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1],
+                        [1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+                        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+                    ],
+                },
+                "expected": "广度优先搜索找到一条可通行路径",
+                "expectedStatus": "found",
+                "expectedPathExists": True,
+            },
         ],
     },
 ]
@@ -399,6 +465,3 @@ def get_algorithm_detail(algorithm_id: str) -> dict[str, Any] | None:
         if algorithm["id"] == algorithm_id:
             return deepcopy(algorithm)
     return None
-
-
-

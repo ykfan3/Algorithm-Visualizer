@@ -1,5 +1,13 @@
 from __future__ import annotations
 
+# 快速排序步骤生成模块。
+# 本模块将快速排序的分区和递归过程拆解为可回放的 steps。
+# 可视化重点不是最终有序数组，而是 pivot 如何选择、左右指针如何移动、元素如何交换，
+# 以及一次分区完成后左右区间如何继续递归。
+#
+# 快速排序由组长结合统一 steps 框架完成接入，小组共同检查 pivot、比较元素、交换状态和递归区间字段。
+# 开发过程中借助 Codex 辅助生成分区步骤初稿，最终经过人工联调和测试确认。
+
 import random
 from typing import Any
 
@@ -103,6 +111,9 @@ def _create_step(
     }
 
 
+# 生成快速排序执行步骤，而不是只返回最终有序数组。
+# 每个 step 记录当前分区、pivot、左右指针、比较/交换位置和递归栈，
+# 让前端能够展示快速排序的分治过程。
 def generate_quick_sort_steps(input_data: Any) -> list[dict[str, Any]]:
     normalized = validate_quick_sort_input(input_data)
     array = list(normalized["array"])
@@ -191,6 +202,7 @@ def generate_quick_sort_steps(input_data: Any) -> list[dict[str, Any]]:
             recursion_stack.pop()
             return
 
+        # 记录 pivot 选择步骤。前端根据该 step 高亮基准元素，说明后续分区都围绕 pivot 展开。
         pivot_position = low
         pivot_value = array[pivot_position]
         left = low
@@ -295,6 +307,7 @@ def generate_quick_sort_steps(input_data: Any) -> list[dict[str, Any]]:
                     compare_indices=[left],
                 )
                 push(
+                    # 记录交换步骤。交换前后都保留数组状态，避免用户只能看到最终排序结果。
                     "before-swap",
                     low,
                     high,

@@ -11,6 +11,7 @@ defineProps<{
   playSpeed: number;
   canStep: boolean;
   algorithm: AlgorithmDetail | null;
+  learningModeEnabled: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -21,6 +22,7 @@ const emit = defineEmits<{
   next: [];
   reset: [];
   speed: [value: number];
+  toggleLearningMode: [];
 }>();
 
 function sliderValueFromSpeed(playSpeed: number) {
@@ -62,6 +64,18 @@ function speedFromSlider(value: number) {
     </label>
 
     <div class="toolbar-actions">
+      <button
+        type="button"
+        class="learning-mode-toggle"
+        :class="{ active: learningModeEnabled }"
+        :title="learningModeEnabled ? '关闭学习模式' : '开启学习模式'"
+        :aria-pressed="learningModeEnabled"
+        @click="emit('toggleLearningMode')"
+      >
+        <span class="learning-mode-dot" aria-hidden="true"></span>
+        <span>学习模式 {{ learningModeEnabled ? "开" : "关" }}</span>
+      </button>
+
       <button type="button" class="icon-button primary" title="Play" aria-label="Play" @click="emit('play')">
         <span aria-hidden="true">&#9654;</span>
       </button>
@@ -108,4 +122,3 @@ function speedFromSlider(value: number) {
     </div>
   </section>
 </template>
-

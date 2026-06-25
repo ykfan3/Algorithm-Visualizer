@@ -1,8 +1,13 @@
-﻿from fastapi import APIRouter, HTTPException, Request
+# 算法接口路由。
+# 主要负责算法列表查询、随机输入生成、测试用例运行和 steps 生成。
+# 前端点击 Apply 后，会调用 steps 生成接口，后端返回完整步骤列表。
+# 不同算法由小组成员提供过程拆解思路，最终统一接入此路由。
+from fastapi import APIRouter, HTTPException, Request
 
 from ..schemas import StepsRequest
 from ..services.auth import get_user_from_request
 from ..services.records import save_execution_record
+from ..services.learning_questions import enrich_steps_with_questions
 from ..services.algorithm_catalog import (
     ALGORITHMS,
     get_algorithm_detail,
@@ -72,17 +77,20 @@ def generate_steps(algorithm_id: str, request: StepsRequest, http_request: Reque
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    steps = enrich_steps_with_questions(algorithm_id, steps)
     final_step = steps[-1] if steps else {}
     final_result = str(final_step.get("result") or final_step.get("description") or "")
     user = get_user_from_request(http_request)
+    execution_record_id = None
     try:
-        save_execution_record(user["id"] if user else None, algorithm_id, request.input, final_result, len(steps))
+        execution_record_id = save_execution_record(user["id"] if user else None, algorithm_id, request.input, final_result, len(steps))
     except Exception:
         pass
 
     return {
         "algorithmId": algorithm_id,
         "input": request.input,
+        "executionRecordId": execution_record_id,
         "steps": steps,
     }
 
@@ -131,5 +139,3 @@ def run_test(algorithm_id: str, test_id: str) -> dict:
         raise HTTPException(status_code=501, detail="This algorithm test is planned for a later stage.")
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-

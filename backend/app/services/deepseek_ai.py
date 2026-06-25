@@ -1,4 +1,9 @@
-﻿from __future__ import annotations
+from __future__ import annotations
+
+# DeepSeek AI 服务模块。
+# DeepSeek API 由后端代理调用，前端不直接暴露 API Key。
+# 请求中会组合当前算法、输入数据、当前步骤和用户问题，使 AI 回答尽量贴合当前算法执行上下文。
+# AI 提示词由组长于凯帆结合学习反馈场景调试，开发过程中借助 Codex 辅助整理初稿后人工修改。
 
 import json
 import os

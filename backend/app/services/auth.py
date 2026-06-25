@@ -1,5 +1,8 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
+# 认证服务模块。
+# 负责用户注册、密码哈希校验、session token 创建和当前用户识别。
+# 登录用户用于隔离执行记录、AI 问答记录和学习反馈记录。
 import hashlib
 import hmac
 import secrets

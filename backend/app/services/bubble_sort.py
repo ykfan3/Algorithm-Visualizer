@@ -1,4 +1,11 @@
-﻿from __future__ import annotations
+from __future__ import annotations
+
+# 冒泡排序步骤生成模块。
+# 本模块负责展示相邻元素比较、条件交换、尾部已排序区间形成和提前结束优化过程。
+#
+# 该模块对应郭昊在个人开发日志中的排序算法分工。冒泡排序虽然算法简单，
+# 但非常适合作为教学型过程可视化示例，因此每次比较、交换、轮次结束和提前结束都会生成 step。
+# 开发过程中借助 Codex 辅助整理伪代码和测试场景，最终由小组人工验证普通无序、已有序和逆序数组。
 
 import random
 from typing import Any
@@ -105,6 +112,9 @@ def _create_step(
     }
 
 
+# 生成冒泡排序执行步骤，而不是只返回最终有序数组。
+# 每个 step 记录比较位置、交换位置、轮次、尾部有序区间和提前结束状态，
+# 便于前端解释较大元素如何逐步移动到数组尾部。
 def generate_bubble_sort_steps(input_data: Any) -> list[dict[str, Any]]:
     normalized = validate_bubble_sort_input(input_data)
     array = list(normalized["array"])
@@ -278,6 +288,7 @@ def generate_bubble_sort_steps(input_data: Any) -> list[dict[str, Any]]:
             "sorted",
         )
 
+        # 如果本轮没有发生交换，说明数组已有序，可提前结束，这是冒泡排序优化的重点场景。
         if not swapped_this_pass:
             sorted_indices.update(range(0, end + 1))
             push(

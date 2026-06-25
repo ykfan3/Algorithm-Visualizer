@@ -1,4 +1,9 @@
 <script setup lang="ts">
+/**
+ * Dijkstra 可视化组件。
+ * 根据后端 step 中的 visited、frontier、current、neighbor、distanceMap 和 path 展示网格最短路径搜索。
+ * 状态颜色经过人工调整，避免最终路径和普通访问区域混淆。
+ */
 import { computed } from "vue";
 import type { ExecutionStep } from "../types/algorithm";
 import StepHistoryDescription from "./StepHistoryDescription.vue";

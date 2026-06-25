@@ -1,4 +1,10 @@
-﻿import type { AlgorithmDetail, AlgorithmSummary, StepsResponse, TestResult } from "../types/algorithm";
+/**
+ * 前端 API 请求封装。
+ *
+ * 本文件集中管理浏览器到 FastAPI 后端的请求，包括算法 steps 生成、随机输入、
+ * 登录认证、历史记录、DeepSeek AI 和学习反馈。统一封装请求有助于维护 token、错误提示
+ * 和前后端数据结构的一致性。
+ */import type { AlgorithmDetail, AlgorithmSummary, StepsResponse, TestResult } from "../types/algorithm";
 
 const API_BASE = "/api";
 const AUTH_TOKEN_KEY = "algorithm_vision_auth_token";
@@ -146,4 +152,57 @@ export function fetchExecutionRecords(): Promise<{ items: ExecutionRecord[] }> {
 
 export function fetchAiChatRecords(): Promise<{ items: AiChatRecord[] }> {
   return request<{ items: AiChatRecord[] }>("/records/ai-chats");
+}
+
+export interface LearningAnswerPayload {
+  executionRecordId?: number | null;
+  algorithmId: string;
+  stepIndex: number;
+  questionId: string;
+  question: string;
+  userAnswer: string;
+  correctAnswer: string;
+  isCorrect: boolean;
+  explanation: string;
+  knowledgePoint: string;
+}
+
+export interface LearningRecord extends LearningAnswerPayload {
+  id: number;
+  createdAt: string;
+}
+
+export interface LearningReport {
+  executionRecordId: number;
+  algorithmId: string;
+  createdAt: string;
+  stepCount: number;
+  totalQuestions: number;
+  correctCount: number;
+  wrongCount: number;
+  accuracy: number;
+  strongPoints: string[];
+  weakPoints: string[];
+  summary: string;
+  suggestions: string[];
+  records: LearningRecord[];
+}
+
+export function saveLearningAnswer(payload: LearningAnswerPayload): Promise<{ success: boolean; recordId: number }> {
+  return request<{ success: boolean; recordId: number }>("/learning/answer", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
+}
+
+export function fetchLearningRecords(algorithmId?: string): Promise<{ items: LearningRecord[] }> {
+  const query = algorithmId ? `?algorithm_id=${encodeURIComponent(algorithmId)}` : "";
+  return request<{ items: LearningRecord[] }>(`/learning/records${query}`);
+}
+
+export function generateLearningReport(executionRecordId: number): Promise<LearningReport> {
+  return request<LearningReport>("/learning/report", {
+    method: "POST",
+    body: JSON.stringify({ executionRecordId })
+  });
 }

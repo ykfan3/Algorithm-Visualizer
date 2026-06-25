@@ -1,4 +1,11 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
+/**
+ * 算法可视化统一入口。
+ *
+ * 当前系统支持多个算法，但它们都通过统一的 ExecutionStep 数据结构驱动。
+ * 本组件根据当前 algorithmId 选择对应的可视化组件，再把当前 step 传入具体组件渲染。
+ * 这样可以避免每个算法都单独维护一套播放逻辑。
+ */
 import type { AlgorithmDetail, ExecutionStep } from "../types/algorithm";
 import BinarySearchVisualizer from "./BinarySearchVisualizer.vue";
 import BubbleSortVisualizer from "./BubbleSortVisualizer.vue";

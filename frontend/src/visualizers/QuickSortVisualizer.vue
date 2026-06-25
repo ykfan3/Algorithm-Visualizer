@@ -1,4 +1,9 @@
 <script setup lang="ts">
+/**
+ * 快速排序可视化组件。
+ * 根据 step 中的 pivot、左右指针、比较位置、交换位置和递归区间高亮数组元素，
+ * 用于展示分区和递归推进过程。
+ */
 import { computed } from "vue";
 import type { ExecutionStep } from "../types/algorithm";
 import StepHistoryDescription from "./StepHistoryDescription.vue";

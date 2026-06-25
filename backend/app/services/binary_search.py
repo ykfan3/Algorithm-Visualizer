@@ -1,5 +1,14 @@
 from __future__ import annotations
 
+# 二分查找步骤生成模块。
+# 本模块负责将二分查找拆解为一组可视化 steps，而不是只返回最终查找结果。
+#
+# 每次循环主要记录 left、mid、right 指针、当前查找区间、array[mid] 与 target 的比较结果，
+# 以及下一步移动 left 还是 right。前端根据这些字段展示数组块、指针标签和步骤说明。
+#
+# 该模块对应罗睿智在个人开发日志中的查找算法分工；开发过程中借助 Codex 辅助整理步骤拆解，
+# 后续由小组人工核对目标值存在、不存在和边界位置等场景。
+
 import random
 from typing import Any
 
@@ -94,6 +103,9 @@ def _display_status(status: str) -> str:
     return status_map.get(status, status)
 
 
+# 生成二分查找执行步骤，而不是只返回最终结果。
+# 每个 step 记录当前数组、指针位置、比较值、伪代码行、源码行和说明文本，
+# 便于前端进行播放、单步、回退和可视化联动。
 def generate_binary_search_steps(input_data: Any) -> list[dict[str, Any]]:
     normalized = validate_binary_input(input_data)
     array = normalized["array"]
@@ -138,10 +150,12 @@ def generate_binary_search_steps(input_data: Any) -> list[dict[str, Any]]:
     push("init", None, 1, 2, "初始化 left = 0，right = array.length - 1，查找区间覆盖整个有序数组。")
 
     while left <= right:
+        # 记录 mid 计算步骤。该步骤用于前端高亮 mid 指针，展示查找区间如何被二分。
         mid = (left + right) // 2
         current = array[mid]
         push("calculate-mid", mid, 3, 5, f"计算 mid = floor(({left} + {right}) / 2) = {mid}。")
 
+        # 根据 array[mid] 与 target 的比较结果生成不同类型的 step，区分找到、向右查找和向左查找。
         if current == target:
             push(
                 "found",

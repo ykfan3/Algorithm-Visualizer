@@ -1,4 +1,9 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
+/**
+ * 冒泡排序可视化组件。
+ * 根据 step 中的 compareIndices、swapIndices 和 sortedBoundary 展示相邻比较、交换和尾部有序区间。
+ * 前端只负责状态映射，不在组件内重新执行排序算法。
+ */
 import { computed } from "vue";
 import type { ExecutionStep } from "../types/algorithm";
 import StepHistoryDescription from "./StepHistoryDescription.vue";

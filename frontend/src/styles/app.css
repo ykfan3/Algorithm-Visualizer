@@ -1,12 +1,19 @@
-﻿:root {
+/*
+ * 全局样式文件。
+ * 这里统一维护算法工作台的浅色视觉风格、圆角面板、数组块、图/迷宫网格、
+ * 代码高亮、AI 弹窗和学习反馈弹窗样式。界面布局由小组结合课堂演示场景人工调整，
+ * 目标是让用户先看过程，再对照伪代码和源代码理解算法。
+ */:root {
   color-scheme: light;
   --bg: #eef2f7;
   --surface: #ffffff;
   --surface-soft: #f8fafc;
+  --surface-elevated: #ffffff;
   --line: #d9e2ec;
   --text: #172033;
   --muted: #617086;
   --primary: #2563eb;
+  --primary-strong: #1d4ed8;
   --primary-soft: #dbeafe;
   --compare: #f59e0b;
   --swap: #ef4444;
@@ -19,7 +26,6 @@
   --radius-lg: 18px;
   --shadow-soft: 0 12px 30px rgba(23, 32, 51, 0.08);
 }
-
 * {
   box-sizing: border-box;
 }
@@ -190,9 +196,9 @@ h2 {
 .workspace-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(360px, 0.72fr);
+  align-items: start;
   gap: 14px;
-  height: clamp(640px, calc(100vh - 245px), 800px);
-  min-height: 0;
+  min-height: clamp(640px, calc(100vh - 245px), 800px);
 }
 
 .panel {
@@ -223,7 +229,8 @@ h2 {
 .visualization {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  max-height: none;
+  overflow: visible;
   padding: 18px;
 }
 
@@ -234,8 +241,13 @@ h2 {
   flex-direction: column;
 }
 
+.visual-panel {
+  min-height: clamp(640px, calc(100vh - 245px), 800px);
+}
+
 .code-tabs-panel {
   position: relative;
+  height: clamp(640px, calc(100vh - 245px), 800px);
 }
 
 .placeholder-visual {
@@ -522,7 +534,8 @@ h2 {
 .visual-description-wrap {
   position: relative;
   display: flex;
-  height: 150px;
+  min-height: 104px;
+  max-height: 104px;
   flex-direction: column;
   border-left: 4px solid var(--primary);
   border-radius: var(--radius-md);
@@ -530,6 +543,12 @@ h2 {
   background: var(--surface-soft);
   cursor: help;
   outline: none;
+  transition: max-height 180ms ease;
+}
+
+.visual-description-wrap:hover,
+.visual-description-wrap:focus-within {
+  max-height: 260px;
 }
 
 .visual-description-wrap:focus {
@@ -658,16 +677,19 @@ h2 {
 
 .pathfinding-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px;
+  grid-template-columns: minmax(560px, 1fr) 180px;
   gap: 14px;
   align-items: stretch;
+  overflow-x: auto;
+  padding-bottom: 4px;
 }
 
 .path-grid {
   display: grid;
   gap: 3px;
-  align-content: center;
-  min-height: 315px;
+  align-content: start;
+  min-height: 360px;
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 12px;
@@ -676,7 +698,7 @@ h2 {
 
 .path-cell {
   display: grid;
-  min-height: 24px;
+  min-height: 28px;
   aspect-ratio: 1;
   place-items: center;
   border: 1px solid #bfdbfe;
@@ -1225,6 +1247,32 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.testcase-picker {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.testcase-picker select {
+  width: 100%;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  color: var(--text);
+  background: linear-gradient(135deg, #f8fbff, #eff6ff);
+  font-size: 13px;
+  font-weight: 800;
+  outline: none;
+}
+
+.testcase-picker select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .code-input-strip textarea {
@@ -2095,4 +2143,286 @@ h2 {
   background: #ffffff;
   text-align: center;
   font-weight: 800;
+}
+
+.learning-question-panel {
+  position: fixed;
+  right: 28px;
+  top: 154px;
+  z-index: 45;
+  width: min(430px, calc(100vw - 56px));
+  overflow: hidden;
+  border-color: #bfdbfe;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+}
+
+.learning-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 13px 16px;
+  background: linear-gradient(135deg, #eef6ff, #ffffff);
+}
+
+.learning-panel-head span,
+.learning-panel-head strong,
+.learning-panel-head small {
+  display: block;
+}
+
+.learning-panel-head span {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.learning-panel-head strong {
+  margin-top: 2px;
+  font-size: 20px;
+}
+
+.learning-panel-head small {
+  color: var(--muted);
+  font-weight: 900;
+}
+
+.learning-question-body {
+  display: grid;
+  gap: 12px;
+  max-height: min(560px, calc(100vh - 280px));
+  overflow: auto;
+  padding: 16px;
+}
+
+.learning-knowledge {
+  width: fit-content;
+  margin: 0;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 5px 10px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.learning-question-body h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.learning-options {
+  display: grid;
+  gap: 8px;
+}
+
+.learning-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.learning-option input {
+  width: auto;
+  margin-top: 4px;
+}
+
+.learning-option.selected {
+  border-color: var(--primary);
+  background: #eff6ff;
+}
+
+.learning-option.correct {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.learning-option.wrong {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.learning-result {
+  border-radius: var(--radius-md);
+  padding: 12px;
+  line-height: 1.55;
+}
+
+.learning-result p {
+  margin: 6px 0 0;
+}
+
+.learning-result.correct {
+  border: 1px solid #86efac;
+  background: #f0fdf4;
+}
+
+.learning-result.wrong {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+}
+
+.learning-ai-error,
+.learning-ai-answer {
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.learning-ai-error {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+.learning-ai-answer {
+  max-height: 180px;
+  overflow: auto;
+  color: var(--text);
+  background: #f8fafc;
+}
+
+.learning-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding: 12px 16px;
+  background: #ffffff;
+}
+
+.learning-report-panel {
+  overflow: hidden;
+}
+
+.learning-report-body {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.learning-report-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.learning-report-stats div,
+.learning-report-grid div,
+.learning-suggestions {
+  border: 1px solid #dbe5f0;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  background: #f8fafc;
+}
+
+.learning-report-stats strong,
+.learning-report-stats span {
+  display: block;
+}
+
+.learning-report-stats strong {
+  color: #1d4ed8;
+  font-size: 22px;
+}
+
+.learning-report-stats span,
+.learning-report-grid p,
+.learning-suggestions li {
+  color: var(--muted);
+}
+
+.learning-report-summary {
+  margin: 0;
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  background: #eff6ff;
+  line-height: 1.7;
+}
+
+.learning-report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.learning-report-grid strong,
+.learning-suggestions strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.learning-report-grid p,
+.learning-suggestions ul {
+  margin: 0;
+}
+
+.learning-suggestions ul {
+  display: grid;
+  gap: 5px;
+  padding-left: 20px;
+}
+
+.learning-correct-text {
+  color: #16a34a;
+  font-weight: 900;
+}
+
+.learning-wrong-text {
+  color: #dc2626;
+  font-weight: 900;
+}
+
+.learning-history-item details p {
+  color: var(--text);
+}
+
+.learning-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 0 12px;
+  color: #1d4ed8;
+  background: linear-gradient(135deg, #ffffff, #eff6ff);
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.08);
+}
+
+.learning-mode-toggle:not(:disabled):hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: #eff6ff;
+}
+
+.learning-mode-toggle.active {
+  border-color: var(--primary);
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+}
+
+.learning-mode-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #94a3b8;
+}
+
+.learning-mode-toggle.active .learning-mode-dot {
+  background: #bbf7d0;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.16);
 }

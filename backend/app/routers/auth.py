@@ -1,4 +1,7 @@
-﻿from typing import Any
+# 用户认证路由。
+# 系统通过登录 token 区分不同用户，执行记录、AI 问答记录和学习记录
+# 都会关联到当前登录用户。登录和历史记录联调由组长于凯帆负责。
+from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
